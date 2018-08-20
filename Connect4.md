@@ -1,1 +1,131 @@
- 
+
+## Content
+* [Game Rules](#Conn4-Game-Rules)
+* [Connecting](#Conn4-Connecting)
+* [Getting Updates](#Conn4-Getting-Updates)
+* [Game Board](#Conn4-Game-Board)
+* [Game Over](#Conn4-Game-Over)
+* [Making Moves](#Conn4-Making-Moves)
+* [Getting Possible Moves](#Conn4-Getting-Possible-Moves)
+* [Simulating Moves](#Conn4-Simulating-Moves)
+* [Evaluating Boards](#Conn4-Evaluating-Boards)
+* [Restarting](#Conn4-Restarting)
+<br>
+
+## Game Rules <a name="Conn4-Game-Rules"> </a>
+For information about the game, controlls and its rules see the [official documentation](https://www.albot.online/connect4-1/).
+<br>
+<br><br>
+
+## Connecting <a name="Conn4-Connecting"> </a>
+To connect to Albot.Online simply create an instance of the **Connect4Game** class. When doing so you can specify to what port and IP. Usually the standard values of '127.0.0.1' and 4000 is good.
+```java
+Connect4Game game = new Connect4Game();
+```
+<br><br>
+
+## Getting Updates <a name="Conn4-Getting-Updates"> </a>
+Connect4 is a turn based game, for more information how this is handled by Albot.Online see [Turn Based Games](https://www.albot.online/the-basics/).
+
+Whenever you wish to retrieve the latest state of the game you use the **game.getNextBoard()**. This is a blocking call, so it will block your current thread until a new update is available.
+```java
+Connect4Board board = game.getNextBoard();
+```
+<br><br>
+
+## Game Board <a name="Conn4-Game-Board"> </a>
+When you use get retrieve a new state using the library, it comes in the form of a **Connect4Board**. This class has some attributes and functionality that you can make use of.
+### Grid
+A 7x6 matrix in the form of a 2D array representing the board, where every cell is in one of the three states:<br> _(**'1'** = Player, **'-1'** = Opponent or **'0'** = Empty)_
+The indexing follows coordinate system with the origin in the top-left corner:
+```java
+getCell(x, y);
+```
+### Print Board
+Prints a visual representation of the current board to the console. If you wish you can specify a name for the printed board.
+```java
+board.printBoard("My current board");
+```
+Example Output: 
+```java
+* * * * * * My current board* * * * * *
+0	0	0	0	0	0	0	
+0	0	0	0	0	0	0	
+0	0	0	0	0	0	0	
+0	0	0	0	0	0	0	
+-1	0	0	0	0	0	0	
+1	-1	0	0	1	0	0	
+* * * * * * * * * * * *
+```
+<br><br>
+
+## Game Over <a name="Conn4-Game-Over"> </a>
+When the game ends ***Albot.Online*** will forcefully close the TCP-connection to your bot. But right before this happens it will send you a game over message. This usually gets caught when using the ***game.getNextBoard()*** function. When this is done the ***game.gameOver()*** variable will change.
+```java
+while(game.gameOver == false)
+    // playGame()
+```
+<br><br>
+
+## Making moves <a name="Conn4-Making-Moves"> </a>
+When sending your moves to the client you call the function **game.makeMove(int)** that takes an int 0-6, representing in what column you wish to drop.
+```java
+game.makeMove(3); // Drops the piece in the middle column 
+```
+<br><br>
+
+## Getting Possible Moves <a name="Conn4-Getting-Possible-Moves"> </a>
+To get the available moves at a specific state you can use the **game.getPossibleMoves(board)**. You input a **Connect4Board**, and will get back a lists containing the available moves.
+```java
+List<Integer> possibleMoves = connect4.getPossibleMoves(board);
+```
+Example result:
+```java
+[0, 1, 4, 6]
+```
+<br><br>
+
+## Simulating Moves <a name="Conn4-Simulating-Moves"> </a>
+To simulate a theoretical move you can make use of the **Connect4.simulateMove(board, player, move)** that returns a new theoretical board. 
+board = **Connect4Board** <br>
+player = either **'1'** or **'-1'**<br>
+move = _(**0-6**)_ 
+```java
+board.printBoard("Original board");
+Connect4Board simBoard = game.simulateMove(board, '1', 3);
+simBoard.printBoard("Simulated board");
+```
+Example output:
+```java
+* * * * * *Original board* * * * * *
+0	0	0	0	0	0	0	
+0	0	0	0	0	0	0	
+0	0	0	0	0	0	0	
+0	0	0	0	0	0	0	
+0	0	0	0	0	0	0	
+0	0	0	0	0	0	0	
+* * * * * * * * * * * *
+* * * * * *Simulated board* * * * * *
+0	0	0	0	0	0	0	
+0	0	0	0	0	0	0	
+0	0	0	0	0	0	0	
+0	0	0	0	0	0	0	
+0	0	0	0	0	0	0	
+0	0	0	1	0	0	0	
+* * * * * * * * * * * *
+```
+<br><br>
+
+## Evaluating Boards <a name="Conn4-Evaluating-Boards"> </a>
+To get the current state of a board you can use the function **game.evaluateBoard(board)**, that returns a string explaining state of the inputted board: (**'ongoing'**, **'draw'**, **'playerWon'** or **'enemyWon'**)
+```java
+System.out.println(game.evaluateBoard(board));
+```
+Example output:
+```java
+playerWon
+```
+<br><br>
+
+## Restarting <a name="Conn4-Restarting"> </a>
+To have your bot automatically restart the game you can make use of the function **game.restartGame()**
