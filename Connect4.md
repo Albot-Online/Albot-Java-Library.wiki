@@ -10,6 +10,7 @@
 * [Simulating Moves](#Conn4-Simulating-Moves)
 * [Evaluating Boards](#Conn4-Evaluating-Boards)
 * [Restarting](#Conn4-Restarting)
+* [PlayGame Method](#Conn4-PlayGame-Method)
 <br>
 
 ## Game Rules <a name="Conn4-Game-Rules"> </a>
@@ -60,7 +61,7 @@ Example Output:
 <br><br>
 
 ## Game Over <a name="Conn4-Game-Over"> </a>
-When the game ends ***Albot.Online*** will forcefully close the TCP-connection to your bot. But right before this happens it will send you a game over message. This usually gets caught when using the ***game.getNextBoard()*** function. When this is done the ***game.gameOver()*** variable will change.
+When the game ends ***Albot.Online*** will forcefully close the TCP-connection to your bot. But right before this happens it will send you a game over message. This usually gets caught when using the ***game.getNextBoard()*** method. When this is done the ***game.gameOver()*** variable will change.
 ```java
 while(game.gameOver() == false)
     // playGame()
@@ -68,7 +69,7 @@ while(game.gameOver() == false)
 <br><br>
 
 ## Making moves <a name="Conn4-Making-Moves"> </a>
-When sending your moves to the client you call the function **game.makeMove(int)** that takes an int 0-6, representing in what column you wish to drop.
+When sending your moves to the client you call the method **game.makeMove(int)** that takes an int 0-6, representing in what column you wish to drop.
 ```java
 game.makeMove(3); // Drops the piece in the middle column 
 ```
@@ -117,7 +118,7 @@ Example output:
 <br><br>
 
 ## Evaluating Boards <a name="Conn4-Evaluating-Boards"> </a>
-To get the current state of a board you can use the function **game.evaluateBoard(board)**, that returns a string explaining state of the inputted board: (**'ongoing'**, **'draw'**, **'playerWon'** or **'enemyWon'**)
+To get the current state of a board you can use the method **game.evaluateBoard(board)**, that returns a string explaining state of the inputted board: (**'ongoing'**, **'draw'**, **'playerWon'** or **'enemyWon'**)
 ```java
 System.out.println(game.evaluateBoard(board));
 ```
@@ -128,4 +129,22 @@ playerWon
 <br><br>
 
 ## Restarting <a name="Conn4-Restarting"> </a>
-To have your bot automatically restart the game you can make use of the function **game.restartGame()**
+To have your bot automatically restart the game you can make use of the method **game.restartGame()**
+
+## PlayGame Method <a name="Conn4-PlayGame-Method"> </a>
+If you do not wish to handle the game loop as well as sending and receiving the state of the game, you should use the PlayGame method. <br>
+Create a method, which takes the current board as argument and returns a move to make. Then you pass that method into the PlayGame method. This will put your logic right into a complete game loop!
+<br><br>If we have a method which produces a random legal move like so:
+```java
+static int randomMove(Connect4Board currentBoard) {
+    List<Integer> possibleMoves = game.getPossibleMoves(currentBoard);
+
+    int randomIndex = rnd.nextInt(0, possibleMoves.size());
+    return possibleMoves[randomIndex]; // Return the random, but legal move
+}
+```
+Then we can just call PlayGame, passing this method. The method takes a boolean as well. If this is set to true, the game will try to restart automatically after the game has ended. It is required that the opponent does so as well for the game to restart (client bots always want to play more). If it is set to false, the game loop will terminate after the game has ended. <br><br>
+So to play an entire game:
+```java
+game.playGame((Main::randomMove), false); // Assuming the method randomMove lies inside the class Main
+```
