@@ -62,7 +62,7 @@ Example Output:
 ## Game Over <a name="Conn4-Game-Over"> </a>
 When the game ends ***Albot.Online*** will forcefully close the TCP-connection to your bot. But right before this happens it will send you a game over message. This usually gets caught when using the ***game.getNextBoard()*** function. When this is done the ***game.gameOver()*** variable will change.
 ```java
-while(game.gameOver == false)
+while(game.gameOver() == false)
     // playGame()
 ```
 <br><br>
