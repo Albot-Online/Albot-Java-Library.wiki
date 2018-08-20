@@ -1,1 +1,165 @@
  
+## Content
+* [Game Rules](#Snake-Game-Rules)
+* [Connecting](#Snake-Connecting)
+* [Getting Updates](#Snake-Getting-Updates)
+* [Game Board](#Snake-Game-Board)
+* [Game Over](#Snake-Game-Over)
+* [Making Moves](#Snake-Making-Moves)
+* [Getting Possible Moves](#Snake-Getting-Possible-Moves)
+* [Simulating Moves](#Snake-Simulating-Moves)
+* [Evaluating Boards](#Snake-Evaluating-Boards)
+* [Restarting](#Snake-Restarting)
+<br>
+
+## Game Rules <a name="Snake-Game-Rules"> </a>
+For information about the game, controlls and its rules see the [official documentation](https://www.albot.online/snake/).
+<br>
+<br><br>
+
+## Connecting <a name="Snake-Connecting"> </a>
+To connect to Albot.Online simply create an instance of the **SnakeGame** class. When doing so you can specify to what port and IP. Usually the standard values of '127.0.0.1' and 4000 is good.
+```cs
+SnakeGame game = new SnakeGame();
+```
+<br><br>
+
+## Getting Updates <a name="Snake-Getting-Updates"> </a>
+Snake is a form of realtime game, for more information how this is handled by Albot.Online see [Realtime Games](https://www.albot.online/the-basics/).
+
+Whenever you wish to retreive the latest state of the game you use the **SnakeGame.getNextBoard()**. This is a blocking call, so it will block your current thread until a new update is available.
+```java
+SnakeBoard board = game.getNextBoard();
+```
+<br><br>
+
+## Game Board <a name="Snake-Game-Board"> </a>
+When you use get retrieve a new state using the library, it comes in the form of a **SnakeBoard**. This class has some attributes and functionality that you can make use of.
+### Grid
+A 10x10 matrix in the form of a 2D array representing the board, where every cell is either blocked or free:
+
+The indexing follows the coordinate system with the origin in the top-left corner:
+```cs
+board.cellBlocked(x, y);
+```
+### Players
+Both ***player*** and ***enemy*** can be accessed directly, both having the three properties:
+_(**'dir'** = currentDirection, **'x'** = X-Position, **'y'** = Y-Position)_
+```cs
+Placement p = board.player; // Placement is a class(working as a struct) inside the class SnakeBeans
+if(! board.cellBlocked(p.x + 1, p.y) && p.dir != "left") // Go right if the right cell is empty and it's reachable
+    game.makeMove("right");
+```
+### Blocked list
+In addition to the normal grid, you can also get a list containing all the blocked positions. Where every position is stored in the form of a dictionary as such:
+```java
+List<Position> blockedList = board.getBlockedList();
+System.out.println(blockedList.get(3));
+```
+Example Output:
+```java
+{'x': 2, 'y': 2}
+```
+### Print Board
+Prints a visual representation of the current board to the console. If you wish you can specify a name for the printed board.
+```java
+board.printBoard("My current board");
+```
+Example Output: 
+```java
+* * * * * *My current board* * * * * *
+P 0 0 0 0 0 0 0 0 0
+X X 0 0 0 0 0 0 0 0
+0 X X 0 0 0 0 0 0 0
+0 0 0 0 0 0 0 0 0 0
+0 0 0 0 0 0 0 0 0 0
+0 0 0 0 0 0 0 0 0 0
+0 0 0 0 0 0 0 0 0 0
+0 0 0 0 0 0 X X 0 0
+0 0 0 0 E X X 0 0 0
+0 0 0 0 0 0 0 0 0 0
+* * * * * * * * * * * *
+```
+<br><br>
+
+## Game Over <a name="Snake-Game-Over"> </a>
+When the game ends ***Albot.Online*** will forcefully close the TCP-connection to your bot. But right before this happens it will send you a game over message. This usually gets caught when using the ***game.getNextBoard()*** function. When this is done the ***game.gameOver()*** variable will change.
+```java
+while (game.gameOver() == false)
+    // playGame()
+```
+<br><br>
+
+## Making moves <a name="Snake-Making-Moves"> </a>
+When making a move you enter the direction as a string. 
+### game.makeMove(direction)
+Takes a string as input (**"left"**, **"right"**, **"up"** or **"down"**) 
+```java
+game.makeMove("left");
+```
+<br><br>
+
+## Getting Possible Moves <a name="Snake-Getting-Possible-Moves"> </a>
+To get the available moves at a specific state you can use the **game.getPossibleMoves(board)**. You input a **SnakeBoard**, and will get two lists containing the available moves for **player** and **enemy** based on their directions only. (You cannot move to the right if your current direction is left.)
+```java
+// Since this gives a class with both playerMoves and enemyMoves as fields we specify playerMoves. 
+List<string> possibleMoves = game.getPossibleMoves(board).playerMoves;
+System.out.println(possibleMoves);
+```
+Example result:
+```java
+['left', 'up', 'right']
+```
+<br><br>
+
+## Simulating Moves <a name="Snake-Simulating-Moves"> </a>
+To simulate a theoretical move you can make use of the **game.simulateMove(board, playerDir, enemyDir)** that returns a new theoretical board.
+```java
+board.printBoard("Original board");
+SnakeBoard simBoard = game.simulateMove(board, 'right', 'down');
+simBoard.printBoard("Simulated board");
+```
+Example output:
+```java
+* * * * *Original board* * * * * *
+X X X 0 0 0 0 0 0 0
+X 0 X X 0 0 0 0 0 0
+X X X X 0 0 0 0 0 0
+0 0 X X 0 0 0 0 0 0
+E X X X 0 0 0 0 0 0
+0 X 0 P 0 0 0 0 0 0
+0 X 0 0 0 X X X 0 0
+0 X 0 0 X X 0 X 0 0
+0 X X X X 0 0 0 0 0
+0 0 0 0 0 0 0 0 0 0
+* * * * * * * * * * *
+* * * * *Simulated board* * * * * *
+X X X 0 0 0 0 0 0 0
+X 0 X X 0 0 0 0 0 0
+X X X X 0 0 0 0 0 0
+0 0 X X 0 0 0 0 0 0
+X X X X 0 0 0 0 0 0
+E X 0 X P 0 0 0 0 0
+0 X 0 0 0 X X X 0 0
+0 X 0 0 X X 0 X 0 0
+0 X X X X 0 0 0 0 0
+0 0 0 0 0 0 0 0 0 0
+* * * * * * * * * * *
+```
+
+To simulate a move where only one of the players move. You can make use of the functions **game.simulatePlayerMove(board, dir)** or **game.simulateEnemyMove(board, dir)**.
+<br><br>
+
+## Evaluating Boards <a name="Snake-Evaluating-Boards"> </a>
+To get the current state of a board you can use the function **game.evaluateBoard(board)**, that returns a string explaining the state of the inputted board: (**'ongoing'**, **'draw'**, **'playerWon'** or **'enemyWon'**)
+```java
+System.out.println(game.evaluateBoard(board));
+```
+Example output:
+```java
+playerWon
+```
+<br><br>
+
+## Restarting <a name="Snake-Restarting"> </a>
+To have your bot automatically restart the game you can make use of the function **game.restartGame()**
