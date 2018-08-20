@@ -139,7 +139,7 @@ Create a method, which takes the current board as argument and returns a move to
 static int randomMove(Connect4Board currentBoard) {
     List<Integer> possibleMoves = game.getPossibleMoves(currentBoard);
 
-    int randomIndex = rnd.nextInt(0, possibleMoves.size());
+    int randomIndex = rnd.nextInt(possibleMoves.size());
     return possibleMoves[randomIndex]; // Return the random, but legal move
 }
 ```
