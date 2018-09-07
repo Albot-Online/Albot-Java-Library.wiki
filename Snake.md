@@ -91,7 +91,7 @@ The board state is returned when calling **game.waitForNextGameState()**, this i
 while(game.waitForNextGameState() == BoardState.ongoing)
     // playGame()
 ```
-You can also get the board state later via the public variable game.boardState. 
+You can also get the board state later via the public variable **game.boardState**. 
 <br><br>
 
 ## Making moves <a name="Snake-Making-Moves"> </a>
