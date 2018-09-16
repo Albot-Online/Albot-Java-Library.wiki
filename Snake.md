@@ -28,9 +28,9 @@ SnakeGame game = new SnakeGame();
 ## Getting Updates <a name="Snake-Getting-Updates"> </a>
 Snake is a form of realtime game, for more information how this is handled by Albot.Online see [Realtime Games](https://www.albot.online/the-basics/).
 
-Whenever you wish to retrieve the latest state of the game you use the **game.waitForNextGameState()**. This is a blocking call, so it will block your current thread until a new update is available. After this, the current board will be available via the public variable **game.currentBoard**.
+Whenever you wish to retrieve the latest state of the game you use the **game.awaitNextGameState()**. This is a blocking call, so it will block your current thread until a new update is available. After this, the current board will be available via the public variable **game.currentBoard**.
 ```java
-game.waitForNextGameState();
+game.awaitNextGameState();
 SnakeBoard board = game.currentBoard;
 ```
 <br><br>
@@ -86,9 +86,9 @@ X X 0 0 0 0 0 0 0 0
 <br><br>
 
 ## Game Over <a name="Snake-Game-Over"> </a>
-The board state is returned when calling **game.waitForNextGameState()**, this is effective when checking for game over in the game loop! When the game ends, the board state received is going to be "playerWon", "enemyWon" or "draw". Here is a convenient way of getting the new state and checking for game over:
+The board state is returned when calling **game.awaitNextGameState()**, this is effective when checking for game over in the game loop! When the game ends, the board state received is going to be "playerWon", "enemyWon" or "draw". Here is a convenient way of getting the new state and checking for game over:
 ```java
-while(game.waitForNextGameState() == BoardState.ongoing)
+while(game.awaitNextGameState() == BoardState.ongoing)
     // playGame()
 ```
 You can also get the board state later via the public variable **game.boardState**. 
